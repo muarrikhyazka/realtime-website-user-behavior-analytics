@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics SDK Usage Example</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .demo-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 10px; background: #007cba; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #005a87; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 3px; }
+        .video-container { margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Analytics SDK Demo</h1>
+
+        <div class="demo-section">
+            <h2>Custom Events</h2>
+            <button onclick="trackCustomEvent()">Track Custom Event</button>
+            <button onclick="trackPurchase()">Track Purchase</button>
+            <button onclick="trackSignup()">Track Signup</button>
+        </div>
+
+        <div class="demo-section">
+            <h2>Form Tracking</h2>
+            <form id="demo-form" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label for="name">Name:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message:</label>
+                    <textarea id="message" name="message" rows="4"></textarea>
+                </div>
+                <button type="submit">Submit Form</button>
+            </form>
+        </div>
+
+        <div class="demo-section">
+            <h2>Video Tracking</h2>
+            <div class="video-container">
+                <video id="demo-video" width="400" controls>
+                    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Navigation Links</h2>
+            <a href="#section1" onclick="trackLinkClick('section1')">Section 1</a> |
+            <a href="#section2" onclick="trackLinkClick('section2')">Section 2</a> |
+            <a href="https://example.com" target="_blank">External Link</a>
+        </div>
+
+        <div class="demo-section">
+            <h2>User Actions</h2>
+            <button onclick="analytics.setUserId('user_12345')">Set User ID</button>
+            <button onclick="analytics.setSiteId('demo_site')">Set Site ID</button>
+            <button onclick="analytics.flush()">Flush Events</button>
+        </div>
+
+        <div style="height: 2000px; background: linear-gradient(to bottom, #f0f0f0, #e0e0e0);">
+            <p style="text-align: center; padding-top: 100px;">
+                Scroll down to test scroll depth tracking...
+            </p>
+            <p style="text-align: center; margin-top: 800px;">
+                Keep scrolling...
+            </p>
+            <p style="text-align: center; margin-top: 800px;">
+                Almost at the bottom!
+            </p>
+        </div>
+    </div>
+
+    <script src="analytics-sdk.js"></script>
+    <script>
+        // Initialize Analytics SDK
+        const analytics = new AnalyticsSDK({
+            apiEndpoint: 'http://localhost:3000/api/events',
+            siteId: 'demo_site',
+            debug: true,
+            batchSize: 5,
+            flushInterval: 3000
+        });
+
+        // Custom event tracking functions
+        function trackCustomEvent() {
+            analytics.trackCustomEvent('button_click', {
+                button_type: 'demo',
+                section: 'custom_events'
+            });
+        }
+
+        function trackPurchase() {
+            analytics.trackCustomEvent('purchase', {
+                product_id: 'demo_product_123',
+                price: 29.99,
+                currency: 'USD',
+                category: 'electronics'
+            });
+        }
+
+        function trackSignup() {
+            analytics.trackCustomEvent('signup', {
+                method: 'email',
+                source: 'demo_page'
+            });
+        }
+
+        // Form submission handler
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            analytics.trackFormSubmission(event.target, {
+                form_type: 'contact',
+                source: 'demo_page'
+            });
+            alert('Form submitted! Check console for tracked event.');
+        }
+
+        // Link click tracking
+        function trackLinkClick(section) {
+            analytics.trackCustomEvent('navigation', {
+                section: section,
+                type: 'internal_link'
+            });
+        }
+
+        // Video event tracking
+        const video = document.getElementById('demo-video');
+        if (video) {
+            video.addEventListener('play', () => {
+                analytics.trackVideoEvent(video, 'play');
+            });
+
+            video.addEventListener('pause', () => {
+                analytics.trackVideoEvent(video, 'pause');
+            });
+
+            video.addEventListener('ended', () => {
+                analytics.trackVideoEvent(video, 'ended');
+            });
+
+            video.addEventListener('timeupdate', () => {
+                const progress = (video.currentTime / video.duration) * 100;
+                if (progress >= 25 && !video.dataset.tracked25) {
+                    analytics.trackVideoEvent(video, '25_percent');
+                    video.dataset.tracked25 = 'true';
+                } else if (progress >= 50 && !video.dataset.tracked50) {
+                    analytics.trackVideoEvent(video, '50_percent');
+                    video.dataset.tracked50 = 'true';
+                } else if (progress >= 75 && !video.dataset.tracked75) {
+                    analytics.trackVideoEvent(video, '75_percent');
+                    video.dataset.tracked75 = 'true';
+                }
+            });
+        }
+
+        // Page unload tracking
+        window.addEventListener('beforeunload', () => {
+            analytics.track('demo_page_exit', {
+                time_spent: Date.now() - analytics.sessionStartTime
+            });
+        });
+
+        console.log('Analytics SDK Demo initialized. Check the network tab to see events being sent!');
+    </script>
+</body>
+</html>

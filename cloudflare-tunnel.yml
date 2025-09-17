@@ -1,0 +1,28 @@
+tunnel: analytics-tunnel
+credentials-file: /etc/cloudflared/cert.pem
+
+ingress:
+  # Analytics Dashboard
+  - hostname: analytics.yourdomain.com
+    service: http://localhost:3001
+    originRequest:
+      httpHostHeader: analytics.yourdomain.com
+      originServerName: analytics.yourdomain.com
+
+  # Analytics API
+  - hostname: api-analytics.yourdomain.com
+    service: http://localhost:3000
+    originRequest:
+      httpHostHeader: api-analytics.yourdomain.com
+      originServerName: api-analytics.yourdomain.com
+
+  # SDK Distribution
+  - hostname: cdn-analytics.yourdomain.com
+    service: http://localhost:3000
+    path: /dist/*
+    originRequest:
+      httpHostHeader: cdn-analytics.yourdomain.com
+      originServerName: cdn-analytics.yourdomain.com
+
+  # Catch-all rule (required)
+  - service: http_status:404
